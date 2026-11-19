@@ -1,5 +1,7 @@
 # Symcon_ModuleCI
 
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](#donations)
+
 `Symcon_ModuleCI` provides centrally maintained GitHub Actions building blocks for Burki24 Symcon module repositories.
 
 The repository separates reusable CI logic from the modules themselves. Consumer repositories keep only a small workflow and a repository-specific test entry point. The required status checks are therefore identical everywhere:
@@ -295,3 +297,9 @@ Z2MAutomations is the initial consumer and references `php-tests@main` for this
 integration. Make the central implementation available on main before running
 the consumer workflow.
 Publishing a release or changing other libraries is a separate task.
+
+## Donations
+
+You can support the development of this project with a voluntary donation.
+
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://www.paypal.me/BurkhardKneiseler)

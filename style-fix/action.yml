@@ -3,6 +3,10 @@ description: Applies the official Symcon PHP and JSON style rules and optionally
 author: Burkhard Kneiseler
 
 inputs:
+  minimum-php-version:
+    description: Minimum PHP version (major.minor) for style checks when composer.json is absent.
+    required: false
+    default: '8.5'
   commit:
     description: Commit tracked style changes after applying the fixer.
     required: false
@@ -67,6 +71,13 @@ runs:
         set -euo pipefail
         curl --fail --location --silent --show-error           https://cs.symfony.com/download/php-cs-fixer-v3.phar           --output "${RUNNER_TEMP}/php-cs-fixer-v3.phar"
 
+    - name: Prepare temporary PHP version metadata
+      id: manifest
+      shell: bash
+      env:
+        MINIMUM_PHP_VERSION: ${{ inputs.minimum-php-version }}
+      run: php "$GITHUB_ACTION_PATH/../scripts/style-composer.php" prepare "$MINIMUM_PHP_VERSION"
+
     - name: Apply official Symcon PHP style
       shell: bash
       run: |
@@ -88,6 +99,13 @@ runs:
         set -euo pipefail
         PHP_CS_FIXER_IGNORE_ENV=1 php "${RUNNER_TEMP}/php-cs-fixer-v3.phar" fix           --config=.style/.php-cs-fixer.php           --allow-risky=yes           --using-cache=no           --dry-run           -v
         git diff --check
+
+    - name: Remove temporary PHP version metadata
+      if: ${{ always() && steps.manifest.outputs.fingerprint != '' }}
+      shell: bash
+      env:
+        MANIFEST_FINGERPRINT: ${{ steps.manifest.outputs.fingerprint }}
+      run: php "$GITHUB_ACTION_PATH/../scripts/style-composer.php" cleanup "$MANIFEST_FINGERPRINT"
 
     - name: Detect tracked style changes
       id: changes

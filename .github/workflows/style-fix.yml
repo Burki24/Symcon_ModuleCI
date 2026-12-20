@@ -34,5 +34,13 @@ jobs:
           commit: 'false'
           push: 'false'
 
+      - name: Check cleanup after fixes
+        if: always()
+        run: test ! -e composer.json
+
       - name: Verify official style accepts the fixed fixture
         uses: ./style
+
+      - name: Check cleanup after verification
+        if: always()
+        run: test ! -e composer.json

@@ -70,6 +70,27 @@ Available inputs:
 | `check-encoding` | `true` | Checks own text files; bundled upstream sources and dependencies are excluded |
 | `test-command` | `php tests/run.php` | Repository-specific test entry point |
 
+### PHP version for style checks (planned for v1.2.0)
+
+Both `style` and `style-fix` accept `minimum-php-version` in `major.minor`
+format, defaulting to `8.5`. Set it to the lowest PHP version the project
+supports. The input describes the project for PHP CS Fixer. It does not
+install PHP or change the runner version.
+
+When the workspace has no root `composer.json`, the action temporarily
+provides only `require.php` (for example `>=8.5`). No Composer installation,
+lockfile or package download is required. Existing regular manifests remain
+authoritative and subject to the usual Symcon JSON checks. The helper
+rejects symlinks.
+
+Cleanup runs even after a failed check and before `style-fix` inspects Git
+changes. If the generated file has been modified, cleanup leaves it in place
+and fails the action. The helper never claims an existing manifest.
+
+The style examples below use existing release tags. After v1.2.0 is
+published, pin the style actions to that tag. For a different project
+minimum, set `minimum-php-version: '8.4'` under the action's `with` key.
+
 ### `style`
 
 The style action delegates directly to the official `symcon/action-style@v3` action. The consumer repository stores `symcon/StylePHP` as the `.style` Git submodule. The official action initializes that submodule and then runs the Symcon PHP and JSON style checks.
@@ -121,13 +142,14 @@ steps:
       ref: ${{ github.ref_name }}
 
   - name: Apply automatic Symcon style fixes
-    uses: Burki24/Symcon_ModuleCI/style-fix@dev
+    uses: Burki24/Symcon_ModuleCI/style-fix@v1.1.0
 ```
 
 Available inputs:
 
 | Input | Default | Purpose |
 |---|---|---|
+| `minimum-php-version` | `8.5` | PHP minimum for projects without a root `composer.json` |
 | `commit` | `true` | Creates a commit when tracked files were changed |
 | `push` | `true` | Pushes the generated commit to the checked out branch |
 | `commit-message` | `STYLE: Apply automatic Symcon style fixes` | Commit subject |

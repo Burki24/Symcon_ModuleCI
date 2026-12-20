@@ -20,7 +20,7 @@ foreach ($tests as $test) {
     }
 }
 
-foreach (['library_metadata.py', 'application_metadata.py'] as $script) {
+foreach (['library_metadata.py', 'application_metadata.py', 'style_composer.py'] as $script) {
     $process = proc_open(['python', __DIR__ . '/' . $script], [STDIN, STDOUT, STDERR], $pipes, dirname(__DIR__));
     if (!is_resource($process) || proc_close($process) !== 0) {
         exit(1);

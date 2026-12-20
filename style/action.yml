@@ -2,8 +2,28 @@ name: Symcon module style
 description: Runs the official Symcon PHP and JSON style check.
 author: Burkhard Kneiseler
 
+inputs:
+  minimum-php-version:
+    description: Minimum PHP version (major.minor) for style checks when composer.json is absent.
+    required: false
+    default: '8.5'
+
 runs:
   using: composite
   steps:
+    - name: Prepare temporary PHP version metadata
+      id: manifest
+      shell: bash
+      env:
+        MINIMUM_PHP_VERSION: ${{ inputs.minimum-php-version }}
+      run: php "$GITHUB_ACTION_PATH/../scripts/style-composer.php" prepare "$MINIMUM_PHP_VERSION"
+
     - name: Check Symcon PHP and JSON style
       uses: symcon/action-style@v3
+
+    - name: Remove temporary PHP version metadata
+      if: ${{ always() && steps.manifest.outputs.fingerprint != '' }}
+      shell: bash
+      env:
+        MANIFEST_FINGERPRINT: ${{ steps.manifest.outputs.fingerprint }}
+      run: php "$GITHUB_ACTION_PATH/../scripts/style-composer.php" cleanup "$MANIFEST_FINGERPRINT"

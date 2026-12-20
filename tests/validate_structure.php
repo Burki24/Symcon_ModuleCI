@@ -21,7 +21,11 @@ $requiredFiles = [
     'php-tests/scripts/validate-json.php',
     'php-tests/scripts/check-encoding.php',
     'tests/encoding.php',
+    'scripts/style-composer.php',
     'style/action.yml',
+    'style-fix/action.yml',
+    'tests/style_composer.py',
+    '.github/workflows/style-fix.yml',
     'tests/run.php',
     'tests/stubs/autoload.php',
     'tests/validate_structure.php'
@@ -86,6 +90,36 @@ foreach ($checks as $file => $needles) {
     }
 }
 
+foreach (['style', 'style-fix'] as $action) {
+    $contents = file_get_contents($root . '/' . $action . '/action.yml');
+    $ordered = [
+        'minimum-php-version:',
+        "default: '8.5'",
+        'inputs.minimum-php-version',
+        'scripts/style-composer.php" prepare',
+        ...($action === 'style' ? ['uses: symcon/action-style@v3'] : [
+            'Apply official Symcon PHP style',
+            'Apply official Symcon JSON style',
+            'Verify fixed PHP style'
+        ]),
+        "always() && steps.manifest.outputs.fingerprint != ''",
+        'scripts/style-composer.php" cleanup'
+    ];
+    if ($action === 'style-fix') {
+        $ordered[] = 'Detect tracked style changes';
+        $ordered[] = 'Commit style changes';
+    }
+    $offset = 0;
+    foreach ($ordered as $needle) {
+        $position = strpos((string) $contents, $needle, $offset);
+        if ($position === false) {
+            $errors[] = $action . ' missing or out of order: ' . $needle;
+            break;
+        }
+        $offset = $position + strlen($needle);
+    }
+}
+
 $gitmodules = file_get_contents($root . '/.gitmodules');
 if ($gitmodules === false) {
     $errors[] = '.gitmodules cannot be read.';
@@ -100,7 +134,7 @@ if ($gitmodules === false) {
     }
 }
 
-foreach (['php-tests/action.yml', 'style/action.yml', 'library-metadata/action.yml'] as $actionFile) {
+foreach (['php-tests/action.yml', 'style/action.yml', 'style-fix/action.yml', 'library-metadata/action.yml'] as $actionFile) {
     $contents = file_get_contents($root . '/' . $actionFile);
     if ($contents !== false && str_contains($contents, "\t")) {
         $errors[] = $actionFile . ' contains tab characters.';

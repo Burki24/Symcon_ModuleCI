@@ -11,6 +11,8 @@ The repository separates reusable CI logic from the modules themselves. Consumer
 
 ## Actions
 
+The examples target `v1.2.0`. Use this tag after publication and test the upgrade on your development branch before rollout.
+
 ### `php-tests`
 
 The composite action initializes repository submodules, prepares PHP and optionally Python, then performs the shared base checks:
@@ -51,7 +53,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Run module tests
-        uses: Burki24/Symcon_ModuleCI/php-tests@v1.0.0
+        uses: Burki24/Symcon_ModuleCI/php-tests@v1.2.0
         with:
           test-command: php tests/run.php
 ```
@@ -70,7 +72,7 @@ Available inputs:
 | `check-encoding` | `true` | Checks own text files; bundled upstream sources and dependencies are excluded |
 | `test-command` | `php tests/run.php` | Repository-specific test entry point |
 
-### PHP version for style checks (planned for v1.2.0)
+### PHP version for style checks
 
 Both `style` and `style-fix` accept `minimum-php-version` in `major.minor`
 format, defaulting to `8.5`. Set it to the lowest PHP version the project
@@ -87,9 +89,8 @@ Cleanup runs even after a failed check and before `style-fix` inspects Git
 changes. If the generated file has been modified, cleanup leaves it in place
 and fails the action. The helper never claims an existing manifest.
 
-The style examples below use existing release tags. After v1.2.0 is
-published, pin the style actions to that tag. For a different project
-minimum, set `minimum-php-version: '8.4'` under the action's `with` key.
+For a project that supports PHP 8.4 and later, set `minimum-php-version: '8.4'`
+under the action's `with` key.
 
 ### `style`
 
@@ -119,7 +120,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Run Symcon style check
-        uses: Burki24/Symcon_ModuleCI/style@v1.0.0
+        uses: Burki24/Symcon_ModuleCI/style@v1.2.0
 ```
 
 ### `style-fix`
@@ -142,7 +143,7 @@ steps:
       ref: ${{ github.ref_name }}
 
   - name: Apply automatic Symcon style fixes
-    uses: Burki24/Symcon_ModuleCI/style-fix@v1.1.0
+    uses: Burki24/Symcon_ModuleCI/style-fix@v1.2.0
 ```
 
 Available inputs:
@@ -187,13 +188,16 @@ The consumer uses its existing GitHub App workflow to commit only `version.json`
 No PHP runtime or Symcon module metadata is required in the application repository.
 The existing library target and its two-component version format remain unchanged.
 
-Consumers referencing `application-metadata@main` can run only after this action
-and its sibling `library-metadata/update_library_metadata.py` have been merged
-to `main`. Committing them on `dev` alone does not make the action available.
-Keep the consumer on `main`; do not temporarily redirect it to a development
-branch. Review and merge through the normal repository workflow, then rerun a
-failed consumer workflow or push the next source change. Metadata generation
-does not replace release approval.
+Example after checkout and tests, with `fetch-depth: 0` on the checkout step.
+
+```yaml
+- name: Generate application metadata
+  id: metadata
+  uses: Burki24/Symcon_ModuleCI/application-metadata@v1.2.0
+  with:
+    source-sha: ${{ github.sha }}
+    before-sha: ${{ github.event.before }}
+```
 
 ### `library-metadata`
 
@@ -218,15 +222,11 @@ tests first. Pass the push event's full `github.sha` and `github.event.before`:
 ```yaml
 - name: Generate library metadata
   id: metadata
-  uses: Burki24/Symcon_ModuleCI/library-metadata@dev
+  uses: Burki24/Symcon_ModuleCI/library-metadata@v1.2.0
   with:
     source-sha: ${{ github.sha }}
     before-sha: ${{ github.event.before }}
 ```
-
-This new action is initially tested with `@dev`; switch to the next published
-ModuleCI release tag after verification. Existing actions remain on their
-current release tag.
 
 Outputs: `changed` (`true`/`false`), `version`, `short-sha`, and `skipped`
 (empty, `metadata-only`, or `superseded`). Only publish when `changed` is true.
@@ -272,7 +272,7 @@ The `php-tests`, `style`, and `style-fix` actions intentionally do not maintain 
 
 - `dev` is used to develop and test changes.
 - `main` contains the stable released state.
-- Consumer repositories use a release tag such as `v1.0.0`, not `main` or `dev`.
+- Pin consumer workflows to a published release tag such as `v1.2.0`.
 
 New action versions should first be tested from a consumer development branch with `@dev`. After successful verification, publish a new release tag and switch consumers to that tag.
 
@@ -286,9 +286,8 @@ This preserves module-specific coverage while keeping workflow names, setup, lin
 
 The canonical implementation is `php-tests/scripts/check-encoding.php`. The
 `php-tests` action runs it before repository tests with `check-encoding: 'true'`
-by default. Z2MAutomations adopts this addition from `@main` as explicitly
-requested; the central changes must be present on that branch before its CI
-runs. Existing `v1.0.0` consumers and published tags remain unchanged.
+by default. Upgrading from an earlier tag enables this check. Correct any
+reported encoding errors before merging the upgrade.
 
 Run the same check locally against an explicit repository:
 
@@ -314,11 +313,6 @@ that variable to load the canonical script; locally it may use an adjacent
 `Symcon_ModuleCI` checkout. Fail clearly when the shared source is missing;
 do not silently skip or download code during tests. Keep the implementation
 and its regression suite here rather than copying them into each library.
-
-Z2MAutomations is the initial consumer and references `php-tests@main` for this
-integration. Make the central implementation available on main before running
-the consumer workflow.
-Publishing a release or changing other libraries is a separate task.
 
 ## Donations
 

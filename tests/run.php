@@ -9,7 +9,8 @@ if (!is_resource($encoding) || proc_close($encoding) !== 0) {
 
 $tests = [
     __DIR__ . '/validate_structure.php',
-    __DIR__ . '/encoding.php'
+    __DIR__ . '/encoding.php',
+    __DIR__ . '/visu-toolkit.php'
 ];
 
 foreach ($tests as $test) {

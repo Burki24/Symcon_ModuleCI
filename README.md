@@ -314,6 +314,36 @@ that variable to load the canonical script; locally it may use an adjacent
 do not silently skip or download code during tests. Keep the implementation
 and its regression suite here rather than copying them into each library.
 
+## Visu Toolkit designer checks
+
+From v1.3.0, libraries can call these assertions from their existing offline
+tests. The action exports the root of its own checkout. For a local run, set
+`SYMCON_MODULE_CI_ROOT` to a matching checkout or clone it next to the library.
+
+```php
+require_once (getenv('SYMCON_MODULE_CI_ROOT') ?: dirname(__DIR__, 2) . '/Symcon_ModuleCI') . '/php-tests/scripts/VisuToolkitCheck.php';
+VisuToolkitCheck::form($elements, $coreID);
+VisuToolkitCheck::colors(dirname(__DIR__));
+```
+
+Pass the complete generated elements with an available test core. Use
+`ipsView: false` for tile-only modules or `inherited: true` for an inherited
+IPSView style. Each output must have one ordered, correctly labelled and
+bound source and contrast pair. The check accepts English and German captions
+and both local source conventions. Keep separate tests for missing providers,
+legacy selections, effective styles, refresh and fallback.
+
+Run `php ../Symcon_ModuleCI/php-tests/scripts/VisuToolkitCheck.php --inventory .`
+from the library root. Review the differences before saving the output as
+UTF-8 without BOM in `tests/visu-colors.txt`. Each row records a path, literal and
+count. Review changes in the same PR as the code. Never regenerate in CI.
+
+The scan includes module directories and libs (PHP, JS, TS, CSS, HTML and JSON).
+It skips links, helper, vendor, node_modules, minified files and libs/echarts.
+It finds hex, 6/8-digit 0x and common numeric RGB/HSL literals, including some
+masks and comments. Named colors, decimal defaults, computed values and moves
+within a file with unchanged counts need review and rendering tests.
+
 ## Donations
 
 You can support the development of this project with a voluntary donation.

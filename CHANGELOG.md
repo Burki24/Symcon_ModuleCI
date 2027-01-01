@@ -1,3 +1,12 @@
+# 01.01.2027 - Version 1.3.0
+
+## Neu
+
+- Modultests können mit `VisuToolkitCheck` die Gestaltungsquelle und die
+  Kontrastoption für Kachel und IPSView im erzeugten Formular prüfen.
+- Ein optionaler Vergleich meldet geänderte feste Farbwerte je Quelldatei.
+  Bestehende Workflows ohne Aufruf der Prüfung laufen unverändert weiter.
+
 # 20.12.2026 - Version 1.2.0
 
 ## Neu

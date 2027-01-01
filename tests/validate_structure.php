@@ -21,6 +21,8 @@ $requiredFiles = [
     'php-tests/scripts/validate-json.php',
     'php-tests/scripts/check-encoding.php',
     'tests/encoding.php',
+    'php-tests/scripts/VisuToolkitCheck.php',
+    'tests/visu-toolkit.php',
     'scripts/style-composer.php',
     'style/action.yml',
     'style-fix/action.yml',
